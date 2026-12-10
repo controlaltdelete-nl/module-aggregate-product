@@ -126,9 +126,7 @@ jobs:
       - name: Disable MSI
         if: matrix.CONFIGURATION == 'core-legacy'
         run: |
-          docker exec store /bin/bash -c '
-            bin/magento module:disable $(bin/magento module:status --enabled | grep -E "^(Magento_Inventory|MageOS_Inventory)")
-          '
+          docker exec store ./retry 'bin/magento module:disable $(bin/magento module:status --enabled | grep -E "^(Magento_Inventory|MageOS_Inventory)")'
 
       - name: Enable the modules
         run: |
