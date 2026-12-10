@@ -6,9 +6,9 @@ on:
   pull_request:
 
 jobs:
-  # PHP 8.4 deprecated implicit nullable parameters, and setup:upgrade runs before the switch to
-  # production mode, so on 8.4 and later the install itself fails on the module's constructors.
-  # Every job runs PHP 8.3 until those use explicit nullable types; add 8.4/8.5 back after that.
+  # The pinned platforms run PHP 8.3, the oldest version the module supports. The mage-os-latest
+  # jobs pull the rolling :latest image instead of a pinned tag, so they always exercise the
+  # newest Mage-OS release line (4.x today) with the PHP version that image bundles (8.5 today).
   #
   # The aggregate product behaves differently depending on what is installed next to it, so each
   # job runs one of three configurations:
@@ -59,6 +59,30 @@ jobs:
             IMAGE: mage-os-community-edition
             PHP_VERSION: php83-fpm
             MAGENTO_MODE: production
+          - CONFIGURATION: full
+            PLATFORM: mage-os-latest
+            IMAGE: mage-os-community-edition
+            TAG: latest
+            PHP_VERSION: bundled-php
+            MAGENTO_MODE: developer
+          - CONFIGURATION: full
+            PLATFORM: mage-os-latest
+            IMAGE: mage-os-community-edition
+            TAG: latest
+            PHP_VERSION: bundled-php
+            MAGENTO_MODE: production
+          - CONFIGURATION: core-msi
+            PLATFORM: mage-os-latest
+            IMAGE: mage-os-community-edition
+            TAG: latest
+            PHP_VERSION: bundled-php
+            MAGENTO_MODE: production
+          - CONFIGURATION: core-legacy
+            PLATFORM: mage-os-latest
+            IMAGE: mage-os-community-edition
+            TAG: latest
+            PHP_VERSION: bundled-php
+            MAGENTO_MODE: production
     env:
       ADMIN_USER: e2e_admin
       ADMIN_PASSWORD: E2eAdminPassword1
@@ -82,7 +106,7 @@ jobs:
           docker run -d --name store \
             -p 80:80 \
             -v "$(pwd)/magento-logs:/data/var/log" \
-            ghcr.io/controlaltdelete-nl/magento2-in-a-box/${{ matrix.IMAGE }}:${{ matrix.PHP_VERSION }}-${{ matrix.PLATFORM }}
+            ghcr.io/controlaltdelete-nl/magento2-in-a-box/${{ matrix.IMAGE }}:${{ matrix.TAG || format('{0}-{1}', matrix.PHP_VERSION, matrix.PLATFORM) }}
 
       - name: Upload the modules into the container
         run: |
