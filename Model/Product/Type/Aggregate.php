@@ -68,8 +68,8 @@ class Aggregate extends AbstractType implements ResetAfterRequestInterface
         private readonly RelationMetadataResource $relationMetadataResource,
         private readonly LinkedProductProviderInterface $linkedProductProvider,
         private readonly RelationReindexer $relationReindexer,
-        Json $serializer = null,
-        UploaderFactory $uploaderFactory = null
+        ?Json $serializer = null,
+        ?UploaderFactory $uploaderFactory = null
     ) {
         parent::__construct(
             $catalogProductOption,
@@ -260,7 +260,7 @@ class Aggregate extends AbstractType implements ResetAfterRequestInterface
                     $processMode
                 );
 
-                if (!isset($_result[0])) {
+                if (!is_array($_result) || !isset($_result[0])) {
                     return $this->getItemErrorMessage()->render();
                 }
 
